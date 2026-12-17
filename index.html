@@ -17,23 +17,23 @@
             font-family: 'Inter', sans-serif;
             background-color: #f8fafc;
         }
-        /* Ομαλό fade-in animation για νέα στοιχεία */
+        /* Ομαλή εμφάνιση νέων στοιχείων */
         @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(10px); }
+            from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
         }
         .animate-fade-in {
-            animation: fadeInUp 0.35s ease-out forwards;
+            animation: fadeInUp 0.3s ease-out forwards;
         }
     </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
-    <!-- Header -->
+    <!-- Επικεφαλίδα Εφαρμογής -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M12 2a10 10 0 1 0 10 10H12V2z"></path>
                         <path d="M12 2a10 10 0 0 1 10 10"></path>
@@ -42,36 +42,93 @@
                 </div>
                 <div>
                     <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">NutriAI</h1>
-                    <p class="text-xs text-slate-500 font-medium">Έξυπνος Υπολογιστής Θερμίδων & Μακροθρεπτικών</p>
+                    <p class="text-xs text-slate-500 font-medium">Υπολογιστής Θερμίδων & Μακροθρεπτικών (Υδατάνθρακες, Πρωτεΐνη, Λιπαρά)</p>
                 </div>
             </div>
-            <button id="clearDayBtn" class="hidden text-xs sm:text-sm font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-3 py-2 rounded-lg transition-colors">
+            <button id="clearDayBtn" type="button" class="hidden text-xs sm:text-sm font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-3 py-2 rounded-lg transition-colors">
                 Καθαρισμός ημέρας
             </button>
         </div>
     </header>
 
-    <!-- Main Content -->
+    <!-- Κύριο Περιεχόμενο -->
     <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
 
-        <!-- Μήνυμα Ειδοποίησης (αντί για alert) -->
-        <div id="toast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm rounded-xl px-4 py-3 shadow-lg border text-sm font-medium transition-all duration-300 flex items-center gap-2"></div>
+        <!-- Μήνυμα Ειδοποίησης / Καθοδήγησης στην οθόνη -->
+        <div id="statusBanner" class="hidden rounded-2xl border px-4 py-3.5 text-sm font-medium flex items-start justify-between gap-3 animate-fade-in" role="alert">
+            <p id="statusBannerText" class="leading-relaxed"></p>
+            <button id="dismissBannerBtn" type="button" aria-label="Κλείσιμο μηνύματος" class="text-current opacity-70 hover:opacity-100 font-bold px-1">
+                ×
+            </button>
+        </div>
 
-        <!-- Κάρτα Εισαγωγής Γεύματος -->
+        <!-- 1. Ενότητα Τοπικής Διαχείρισης Gemini API Key -->
+        <section id="apiKeySection" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                <div>
+                    <h2 class="text-sm sm:text-base font-bold text-slate-900">Gemini API Key (Τοπική Συσκευή)</h2>
+                    <p class="text-xs text-slate-500">Αποθηκεύεται αποκλειστικά στο <code class="text-slate-700">localStorage</code> αυτής της συσκευής και δεν ενσωματώνεται στον κώδικα.</p>
+                </div>
+                <span id="apiKeyStatusBadge" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 self-start sm:self-auto">
+                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                    Δεν έχει οριστεί κλειδί
+                </span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <input
+                    id="geminiApiKeyInput"
+                    type="password"
+                    placeholder="Επικόλλησε το Gemini API key σου..."
+                    autocomplete="off"
+                    class="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+                />
+                <div class="flex flex-wrap sm:flex-nowrap gap-2">
+                    <button
+                        id="toggleApiKeyBtn"
+                        type="button"
+                        class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 text-sm font-medium transition-colors"
+                    >
+                        Εμφάνιση
+                    </button>
+                    <button
+                        id="saveApiKeyBtn"
+                        type="button"
+                        class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition-colors"
+                    >
+                        Αποθήκευση
+                    </button>
+                    <button
+                        id="clearApiKeyBtn"
+                        type="button"
+                        class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-medium transition-colors"
+                    >
+                        Διαγραφή
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Φόρμα Ανάλυσης Υλικού / Γραμμαρίων / Γεύματος σε Ελεύθερο Κείμενο -->
         <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
-            <label for="mealInput" class="block text-sm font-semibold text-slate-800 mb-2">
-                Περιέγραψε το υλικό ή το γεύμα σου
+            <label for="mealInput" class="block text-sm sm:text-base font-bold text-slate-900 mb-1">
+                Υπολογισμός από Υλικό, Γραμμάρια ή Γεύμα
             </label>
+            <p class="text-xs text-slate-500 mb-3">
+                Γράψε ελεύθερα τι έφαγες και σε τι ποσότητα και η εφαρμογή θα υπολογίσει θερμίδες, υδατάνθρακες, πρωτεΐνη και λιπαρά ανά υλικό.
+            </p>
+
             <div class="flex flex-col sm:flex-row gap-3">
                 <input
                     id="mealInput"
                     type="text"
-                    placeholder="π.χ. 30γρ corn flakes με 150ml γάλα 1.5% ή 2 αυγά και 1 φέτα ψωμί ολικής"
-                    class="flex-1 rounded-xl border border-slate-300 px-4 py-3.5 text-sm sm:text-base text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-shadow"
+                    placeholder="π.χ. 30 γρ corn flakes με 125 ml ημιαποβουτυρωμένο γάλα"
+                    class="flex-1 rounded-xl border border-slate-300 px-4 py-3 text-sm sm:text-base text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-shadow"
                 />
                 <button
                     id="analyzeBtn"
-                    class="bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold px-6 py-3.5 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed sm:w-auto w-full"
+                    type="button"
+                    class="bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold px-6 py-3 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed sm:w-auto w-full"
                 >
                     <svg id="analyzeIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M12 3l1.912 5.813a2 2 0 0 0 1.275 1.275L21 12l-5.813 1.912a2 2 0 0 0-1.275 1.275L12 21l-1.912-5.813a2 2 0 0 0-1.275-1.275L3 12l5.813-1.912a2 2 0 0 0 1.275-1.275L12 3z"/>
@@ -84,22 +141,89 @@
                 </button>
             </div>
 
-            <!-- Γρήγορα Παραδείγματα -->
-            <div class="mt-3 flex flex-wrap items-center gap-2">
-                <span class="text-xs font-medium text-slate-500">Παραδείγματα:</span>
-                <button type="button" class="example-chip text-xs bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 px-3 py-1.5 rounded-full transition-colors">
-                    30γρ corn flakes με 150ml γάλα 1.5%
+            <!-- Έτοιμα Παραδείγματα -->
+            <div class="mt-3.5 flex flex-wrap items-center gap-2">
+                <span class="text-xs font-medium text-slate-500">Έτοιμα παραδείγματα:</span>
+                <button type="button" class="example-chip text-xs bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 px-3 py-1.5 rounded-full transition-colors">
+                    30 γρ corn flakes με 125 ml ημιαποβουτυρωμένο γάλα
                 </button>
-                <button type="button" class="example-chip text-xs bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 px-3 py-1.5 rounded-full transition-colors">
-                    2 αυγά και 1 φέτα ψωμί ολικής
+                <button type="button" class="example-chip text-xs bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 px-3 py-1.5 rounded-full transition-colors">
+                    150 γρ κοτόπουλο στήθος με 100 γρ ρύζι και 1 κ.σ. ελαιόλαδο
                 </button>
-                <button type="button" class="example-chip text-xs bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 px-3 py-1.5 rounded-full transition-colors">
-                    150γρ κοτόπουλο στήθος και 100γρ ρύζι
+                <button type="button" class="example-chip text-xs bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 px-3 py-1.5 rounded-full transition-colors">
+                    2 βραστά αυγά και 1 φέτα ψωμί ολικής άλεσης
                 </button>
             </div>
+
+            <!-- Χειροκίνητη Προσθήκη Υλικού στο Ημερήσιο Πλάνο -->
+            <details class="mt-4 pt-4 border-t border-slate-100">
+                <summary class="cursor-pointer text-xs sm:text-sm font-semibold text-slate-700 hover:text-emerald-700 select-none">
+                    + Χειροκίνητη προσθήκη υλικού στο ημερήσιο πλάνο
+                </summary>
+                <form id="manualItemForm" class="mt-3 grid grid-cols-2 sm:grid-cols-6 gap-2.5">
+                    <input
+                        id="manualName"
+                        type="text"
+                        required
+                        placeholder="Υλικό (π.χ. Ελαιόλαδο)"
+                        class="col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                    <input
+                        id="manualGrams"
+                        type="number"
+                        step="any"
+                        min="0"
+                        value="100"
+                        placeholder="Γραμμάρια (g)"
+                        class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                    <input
+                        id="manualCalories"
+                        type="number"
+                        step="any"
+                        min="0"
+                        required
+                        placeholder="Θερμίδες (kcal)"
+                        class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                    <input
+                        id="manualCarbs"
+                        type="number"
+                        step="any"
+                        min="0"
+                        required
+                        placeholder="Υδατάνθρακες (g)"
+                        class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                    <input
+                        id="manualProtein"
+                        type="number"
+                        step="any"
+                        min="0"
+                        required
+                        placeholder="Πρωτεΐνη (g)"
+                        class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                    <input
+                        id="manualFat"
+                        type="number"
+                        step="any"
+                        min="0"
+                        required
+                        placeholder="Λιπαρά (g)"
+                        class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                    <button
+                        type="submit"
+                        class="col-span-2 sm:col-span-5 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold py-2 px-4 rounded-xl transition-colors"
+                    >
+                        Προσθήκη στο πλάνο ημέρας
+                    </button>
+                </form>
+            </details>
         </section>
 
-        <!-- Κενή Κατάσταση (Όταν δεν έχουν προστεθεί υλικά ακόμα) -->
+        <!-- Κενή Κατάσταση -->
         <section id="emptyState" class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
             <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-4">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -110,16 +234,16 @@
                     <line x1="14" y1="1" x2="14" y2="4"></line>
                 </svg>
             </div>
-            <h2 class="text-base font-semibold text-slate-800 mb-1">Δεν έχει προστεθεί κάποιο υλικό ακόμα</h2>
+            <h2 class="text-base font-semibold text-slate-800 mb-1">Δεν υπάρχουν καταχωρήσεις στο ημερήσιο πλάνο ακόμα</h2>
             <p class="text-sm text-slate-500 max-w-md mx-auto">
-                Πληκτρολόγησε ένα υλικό, τα γραμμάρια ή ολόκληρο το γεύμα σου και πάτα <strong>Υπολογισμός</strong> για να δεις την ανάλυση θερμίδων και μακροθρεπτικών.
+                Πέρασε το API key σου στη συσκευή, γράψε ένα υλικό ή γεύμα (ή πρόσθεσε υλικό χειροκίνητα) για να δεις συνολικές θερμίδες, μακροθρεπτικά και γράφημα κατανομής.
             </p>
         </section>
 
-        <!-- Πίνακας Αποτελεσμάτων (Κρύβεται όταν η λίστα είναι κενή) -->
+        <!-- Πίνακας Αποτελεσμάτων -->
         <div id="dashboard" class="hidden space-y-6">
 
-            <!-- Κάρτες Συνόλων -->
+            <!-- 4. Συνολικές Κάρτες Ημέρας / Γεύματος -->
             <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
                     <div class="flex items-center justify-between mb-2">
@@ -130,6 +254,7 @@
                         <span id="totalCalories" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</span>
                         <span class="text-xs font-medium text-slate-500">kcal</span>
                     </div>
+                    <p id="totalGramsSubtitle" class="text-xs text-slate-500 mt-1">Σύνολο: 0 g</p>
                 </div>
 
                 <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
@@ -169,24 +294,24 @@
                 </div>
             </section>
 
-            <!-- Γράφημα & Αναλυτικός Πίνακας -->
+            <!-- Γράφημα Κατανομής & Αναλυτικός Πίνακας -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                
-                <!-- Οπτικό Γράφημα Κατανομής -->
+
+                <!-- Διαδραστικό Γράφημα Κατανομής Θερμίδων -->
                 <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col">
-                    <h2 class="text-sm font-bold text-slate-900 mb-1">Κατανομή Θερμίδων</h2>
-                    <p class="text-xs text-slate-500 mb-4">Ποσοστό (%) από κάθε μακροθρεπτικό</p>
-                    <div class="relative flex-1 flex items-center justify-center min-h-[220px]">
+                    <h2 class="text-sm font-bold text-slate-900 mb-1">Κατανομή Θερμίδων από Μακροθρεπτικά</h2>
+                    <p class="text-xs text-slate-500 mb-4">Υπολογισμός βάσει 4 kcal/g Υδατ., 4 kcal/g Πρωτ., 9 kcal/g Λιπ.</p>
+                    <div class="relative flex-1 flex items-center justify-center min-h-[230px]">
                         <canvas id="macroChart"></canvas>
                     </div>
                 </section>
 
-                <!-- Αναλυτικός Πίνακας Υλικών -->
+                <!-- Αναλυτικός Πίνακας Υλικών με Άθροισμα -->
                 <section class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
                     <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                         <div>
-                            <h2 class="text-sm font-bold text-slate-900">Αναλυτικός Πίνακας Ημέρας</h2>
-                            <p class="text-xs text-slate-500">Όλα τα υλικά που προστέθηκαν στο γεύμα</p>
+                            <h2 class="text-sm font-bold text-slate-900">Αναλυτικός Πίνακας Υλικών Ημέρας</h2>
+                            <p class="text-xs text-slate-500">Αποθηκεύεται τοπικά στη συσκευή</p>
                         </div>
                         <span id="itemsCountBadge" class="text-xs font-semibold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full">0 υλικά</span>
                     </div>
@@ -195,17 +320,28 @@
                             <thead>
                                 <tr class="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-200">
                                     <th class="px-4 sm:px-6 py-3">Υλικό</th>
-                                    <th class="px-3 py-3 text-right">Ποσότητα</th>
+                                    <th class="px-3 py-3 text-right">Γραμμάρια</th>
                                     <th class="px-3 py-3 text-right">kcal</th>
-                                    <th class="px-3 py-3 text-right text-amber-600">Υδατ.</th>
-                                    <th class="px-3 py-3 text-right text-emerald-600">Πρωτ.</th>
-                                    <th class="px-3 py-3 text-right text-rose-600">Λιπ.</th>
+                                    <th class="px-3 py-3 text-right text-amber-600">Υδατ. (g)</th>
+                                    <th class="px-3 py-3 text-right text-emerald-600">Πρωτ. (g)</th>
+                                    <th class="px-3 py-3 text-right text-rose-600">Λιπ. (g)</th>
                                     <th class="px-3 py-3 text-center"></th>
                                 </tr>
                             </thead>
                             <tbody id="itemsTableBody" class="divide-y divide-slate-100 text-sm">
-                                <!-- Τα υλικά προστίθενται δυναμικά εδώ -->
+                                <!-- Γραμμές υλικών -->
                             </tbody>
+                            <tfoot id="itemsTableFoot" class="bg-slate-50/90 border-t-2 border-slate-200 text-sm font-bold text-slate-900">
+                                <tr>
+                                    <td class="px-4 sm:px-6 py-3">Σύνολο ημέρας</td>
+                                    <td id="footGrams" class="px-3 py-3 text-right whitespace-nowrap">0 g</td>
+                                    <td id="footCalories" class="px-3 py-3 text-right whitespace-nowrap">0</td>
+                                    <td id="footCarbs" class="px-3 py-3 text-right text-amber-700 whitespace-nowrap">0g</td>
+                                    <td id="footProtein" class="px-3 py-3 text-right text-emerald-700 whitespace-nowrap">0g</td>
+                                    <td id="footFat" class="px-3 py-3 text-right text-rose-700 whitespace-nowrap">0g</td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
                         </table>
                     </div>
                 </section>
@@ -213,84 +349,159 @@
         </div>
     </main>
 
-    <!-- Footer -->
+    <!-- Υποσέλιδο -->
     <footer class="py-5 text-center text-xs text-slate-400 border-t border-slate-200 bg-white mt-auto">
-        Οι τιμές αποτελούν εκτιμήσεις βάσει τυπικών διατροφικών πινάκων μέσω AI.
+        NutriAI — Τοπική αποθήκευση API key & ημερήσιου πλάνου στο localStorage. Οι θερμίδες και τα μακροθρεπτικά αποτελούν εκτιμήσεις.
     </footer>
 
     <script>
-        // Κατάσταση εφαρμογής: Λίστα με όλα τα υλικά της ημέρας
-        let mealItems = [];
+        // Σταθερές κλειδιών localStorage
+        const API_KEY_STORAGE_KEY = "nutriai_device_gemini_api_key_v1";
+        const DAILY_LOG_STORAGE_KEY = "nutriai_daily_items_v1";
+
+        // Κατάσταση εφαρμογής
+        let mealItems = loadDailyItems();
         let macroChart = null;
 
         // Στοιχεία DOM
-        const mealInput = document.getElementById('mealInput');
-        const analyzeBtn = document.getElementById('analyzeBtn');
-        const analyzeIcon = document.getElementById('analyzeIcon');
-        const loadingSpinner = document.getElementById('loadingSpinner');
-        const analyzeBtnText = document.getElementById('analyzeBtnText');
-        const emptyState = document.getElementById('emptyState');
-        const dashboard = document.getElementById('dashboard');
-        const clearDayBtn = document.getElementById('clearDayBtn');
-        const itemsTableBody = document.getElementById('itemsTableBody');
-        const itemsCountBadge = document.getElementById('itemsCountBadge');
-        const toastEl = document.getElementById('toast');
+        const statusBanner = document.getElementById("statusBanner");
+        const statusBannerText = document.getElementById("statusBannerText");
+        const dismissBannerBtn = document.getElementById("dismissBannerBtn");
 
-        // Ρύθμιση παραδειγμάτων (chips)
-        document.querySelectorAll('.example-chip').forEach(chip => {
-            chip.addEventListener('click', () => {
-                mealInput.value = chip.textContent.trim();
-                mealInput.focus();
-            });
-        });
+        const apiKeyInput = document.getElementById("geminiApiKeyInput");
+        const toggleApiKeyBtn = document.getElementById("toggleApiKeyBtn");
+        const saveApiKeyBtn = document.getElementById("saveApiKeyBtn");
+        const clearApiKeyBtn = document.getElementById("clearApiKeyBtn");
+        const apiKeyStatusBadge = document.getElementById("apiKeyStatusBadge");
 
-        // Υποβολή με Enter
-        mealInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && !analyzeBtn.disabled) {
-                handleAnalyze();
-            }
-        });
+        const mealInput = document.getElementById("mealInput");
+        const analyzeBtn = document.getElementById("analyzeBtn");
+        const analyzeIcon = document.getElementById("analyzeIcon");
+        const loadingSpinner = document.getElementById("loadingSpinner");
+        const analyzeBtnText = document.getElementById("analyzeBtnText");
 
-        analyzeBtn.addEventListener('click', handleAnalyze);
-        clearDayBtn.addEventListener('click', () => {
-            mealItems = [];
-            renderApp();
-            showToast('Η λίστα της ημέρας καθαρίστηκε.', 'info');
-        });
+        const manualItemForm = document.getElementById("manualItemForm");
+        const emptyState = document.getElementById("emptyState");
+        const dashboard = document.getElementById("dashboard");
+        const clearDayBtn = document.getElementById("clearDayBtn");
+        const itemsTableBody = document.getElementById("itemsTableBody");
+        const itemsCountBadge = document.getElementById("itemsCountBadge");
 
         /**
-         * Εμφάνιση μη-παρεμβατικής ειδοποίησης (toast) αντί για alert()
+         * Εμφάνιση καθαρού μηνύματος στην οθόνη (χωρίς alert)
          */
-        let toastTimer = null;
-        function showToast(message, type = 'info') {
-            if (toastTimer) clearTimeout(toastTimer);
+        function showMessage(message, type = "info") {
             const styles = {
-                success: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-                error: 'bg-rose-50 text-rose-800 border-rose-200',
-                info: 'bg-slate-800 text-white border-slate-700'
+                success: "bg-emerald-50 text-emerald-900 border-emerald-200",
+                error: "bg-rose-50 text-rose-900 border-rose-200",
+                warning: "bg-amber-50 text-amber-900 border-amber-200",
+                info: "bg-slate-100 text-slate-800 border-slate-200"
             };
-            toastEl.className = `fixed bottom-5 right-5 z-50 max-w-sm rounded-xl px-4 py-3 shadow-lg border text-sm font-medium flex items-center gap-2 animate-fade-in ${styles[type] || styles.info}`;
-            toastEl.textContent = message;
-            toastEl.classList.remove('hidden');
-            toastTimer = setTimeout(() => {
-                toastEl.classList.add('hidden');
-            }, 3500);
+            statusBanner.className = `rounded-2xl border px-4 py-3.5 text-sm font-medium flex items-start justify-between gap-3 animate-fade-in ${styles[type] || styles.info}`;
+            statusBannerText.textContent = message;
+            statusBanner.classList.remove("hidden");
+        }
+
+        function hideMessage() {
+            statusBanner.classList.add("hidden");
         }
 
         /**
-         * Εναλλαγή κατάστασης φόρτωσης (loading)
+         * Ανάγνωση, αποθήκευση και διαγραφή Gemini API Key αποκλειστικά στο localStorage
+         */
+        function getSavedApiKey() {
+            try {
+                return (localStorage.getItem(API_KEY_STORAGE_KEY) || "").trim();
+            } catch (e) {
+                return "";
+            }
+        }
+
+        function updateApiKeyUI() {
+            const savedKey = getSavedApiKey();
+            if (savedKey && !apiKeyInput.value) {
+                apiKeyInput.value = savedKey;
+            }
+            if (savedKey) {
+                apiKeyStatusBadge.className = "inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 self-start sm:self-auto";
+                apiKeyStatusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span>Αποθηκευμένο στη συσκευή';
+            } else {
+                apiKeyStatusBadge.className = "inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 self-start sm:self-auto";
+                apiKeyStatusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span>Δεν έχει οριστεί κλειδί';
+            }
+        }
+
+        function handleSaveApiKey() {
+            const key = (apiKeyInput.value || "").trim();
+            if (!key) {
+                showMessage("Συμπλήρωσε πρώτα ένα έγκυρο Gemini API key πριν πατήσεις Αποθήκευση.", "warning");
+                apiKeyInput.focus();
+                return;
+            }
+            try {
+                localStorage.setItem(API_KEY_STORAGE_KEY, key);
+                updateApiKeyUI();
+                showMessage("Το API key αποθηκεύτηκε τοπικά μόνο σε αυτή τη συσκευή.", "success");
+            } catch (e) {
+                showMessage("Δεν ήταν δυνατή η αποθήκευση στο localStorage της συσκευής.", "error");
+            }
+        }
+
+        function handleClearApiKey() {
+            try {
+                localStorage.removeItem(API_KEY_STORAGE_KEY);
+            } catch (e) {
+                // Αγνόηση σφαλμάτων storage κατά τη διαγραφή
+            }
+            apiKeyInput.value = "";
+            apiKeyInput.type = "password";
+            toggleApiKeyBtn.textContent = "Εμφάνιση";
+            updateApiKeyUI();
+            showMessage("Το API key διαγράφηκε από αυτή τη συσκευή.", "info");
+        }
+
+        function handleToggleApiKeyVisibility() {
+            const isHidden = apiKeyInput.type === "password";
+            apiKeyInput.type = isHidden ? "text" : "password";
+            toggleApiKeyBtn.textContent = isHidden ? "Απόκρυψη" : "Εμφάνιση";
+        }
+
+        /**
+         * Αποθήκευση & ανάκτηση ημερήσιου πλάνου από localStorage
+         */
+        function loadDailyItems() {
+            try {
+                const raw = localStorage.getItem(DAILY_LOG_STORAGE_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveDailyItems() {
+            try {
+                localStorage.setItem(DAILY_LOG_STORAGE_KEY, JSON.stringify(mealItems));
+            } catch (e) {
+                showMessage("Προσοχή: δεν ήταν δυνατή η αποθήκευση του ημερήσιου πλάνου στο localStorage.", "warning");
+            }
+        }
+
+        /**
+         * Κατάσταση φόρτωσης κουμπιού ανάλυσης
          */
         function setLoading(isLoading) {
             analyzeBtn.disabled = isLoading;
             mealInput.disabled = isLoading;
             if (isLoading) {
-                analyzeIcon.classList.add('hidden');
-                loadingSpinner.classList.remove('hidden');
-                analyzeBtnText.textContent = 'Ανάλυση...';
+                analyzeIcon.classList.add("hidden");
+                loadingSpinner.classList.remove("hidden");
+                analyzeBtnText.textContent = "Ανάλυση...";
             } else {
-                analyzeIcon.classList.remove('hidden');
-                loadingSpinner.classList.add('hidden');
-                analyzeBtnText.textContent = 'Υπολογισμός';
+                analyzeIcon.classList.remove("hidden");
+                loadingSpinner.classList.add("hidden");
+                analyzeBtnText.textContent = "Υπολογισμός";
             }
         }
 
@@ -298,19 +509,31 @@
          * Κλήση στο Gemini API με structured JSON output και exponential backoff
          */
         async function callGeminiNutritionAPI(queryText) {
-            const apiKey = "AQ.Ab8RN6LDjiUzNp7e1H_PDKQQtKVIM3lOx58SkdDeYA9Dfwn9cA";
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            const apiKey = getSavedApiKey();
+            if (!apiKey) {
+                updateApiKeyUI();
+                apiKeyInput.focus();
+                throw new Error("Λείπει το Gemini API key από αυτή τη συσκευή. Επικόλλησέ το παραπάνω και πάτησε «Αποθήκευση».");
+            }
 
-            const systemPrompt = `Είσαι ειδικός διατροφολόγος. Ο χρήστης θα σου δώσει στα ελληνικά ένα υλικό, γραμμάρια ή ένα ολόκληρο γεύμα.
-Ανάλυσε το κείμενο σε επιμέρους υλικά/τρόφιμα και υπολόγισε με όσο το δυνατόν μεγαλύτερη ακρίβεια (βάσει τυπικών διατροφικών πινάκων USDA) τις θερμίδες (kcal), τους υδατάνθρακες (g), την πρωτεΐνη (g) και τα λιπαρά (g) για την ακριβή ποσότητα κάθε υλικού.
-Αν δεν αναφέρεται ποσότητα, υπόθεσε μία τυπική μερίδα (π.χ. 1 φέτα, 1 αυγό, 100γρ).
-Επίστρεψε ΜΟΝΟ έναν έγκυρο πίνακα JSON σύμφωνα με το schema.`;
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+            const systemPrompt = `Είσαι αναλυτής διατροφής. Ο χρήστης δίνει στα ελληνικά ένα υλικό, γραμμάρια ή ένα γεύμα.
+Χώρισε την είσοδο σε επιμέρους υλικά και υπολόγισε με ρεαλιστική εκτίμηση (βάσει διατροφικών δεδομένων):
+- name: όνομα υλικού στα ελληνικά
+- grams: εκτιμώμενα γραμμάρια (αριθμός σε g, π.χ. 125 για 125 ml ή 15 για 1 κ.σ. ελαιόλαδο)
+- calories: θερμίδες σε kcal (αριθμός)
+- carbs: υδατάνθρακες σε γραμμάρια g (αριθμός)
+- protein: πρωτεΐνη σε γραμμάρια g (αριθμός)
+- fat: λιπαρά σε γραμμάρια g (αριθμός)
+Επίστρεψε ΜΟΝΟ έγκυρο JSON array βάσει του schema.`;
 
             const payload = {
                 systemInstruction: {
                     parts: [{ text: systemPrompt }]
                 },
                 contents: [{
+                    role: "user",
                     parts: [{ text: queryText }]
                 }],
                 generationConfig: {
@@ -320,142 +543,222 @@
                         items: {
                             type: "OBJECT",
                             properties: {
-                                name: { type: "STRING", description: "Όνομα υλικού στα ελληνικά" },
-                                amount: { type: "STRING", description: "Ποσότητα και μονάδα μέτρησης (π.χ. 30 γρ., 150 ml, 2 τεμ.)" },
-                                calories: { type: "NUMBER", description: "Συνολικές θερμίδες (kcal)" },
-                                carbs: { type: "NUMBER", description: "Υδατάνθρακες σε γραμμάρια (g)" },
-                                protein: { type: "NUMBER", description: "Πρωτεΐνη σε γραμμάρια (g)" },
-                                fat: { type: "NUMBER", description: "Λιπαρά σε γραμμάρια (g)" }
+                                name: { type: "STRING" },
+                                grams: { type: "NUMBER" },
+                                calories: { type: "NUMBER" },
+                                carbs: { type: "NUMBER" },
+                                protein: { type: "NUMBER" },
+                                fat: { type: "NUMBER" }
                             },
-                            required: ["name", "amount", "calories", "carbs", "protein", "fat"]
+                            required: ["name", "grams", "calories", "carbs", "protein", "fat"]
                         }
                     }
                 }
             };
 
-            const delays = [1000, 2000, 4000];
-            for (let attempt = 0; attempt <= delays.length; attempt++) {
+            const backoffDelays = [1000, 2000, 4000];
+            for (let attempt = 0; attempt <= backoffDelays.length; attempt++) {
                 try {
                     const response = await fetch(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
                         body: JSON.stringify(payload)
                     });
 
                     if (!response.ok) {
-                        throw new Error(`HTTP error ${response.status}`);
+                        let apiErrorMsg = "";
+                        try {
+                            const errJson = await response.json();
+                            apiErrorMsg = errJson?.error?.message || "";
+                        } catch (parseErr) {
+                            apiErrorMsg = await response.text().catch(() => "");
+                        }
+
+                        if (response.status === 400 || response.status === 403) {
+                            throw new Error(`Σφάλμα εξουσιοδότησης/αιτήματος API (${response.status}). Έλεγξε το API key ή τους περιορισμούς HTTP referrer. ${apiErrorMsg}`.trim());
+                        }
+                        if (response.status === 429) {
+                            throw new Error("Ξεπεράστηκε το όριο αιτημάτων του API (HTTP 429). Δοκίμασε ξανά σε λίγο.");
+                        }
+                        throw new Error(`Σφάλμα διακομιστή Gemini API (HTTP ${response.status}). ${apiErrorMsg}`.trim());
                     }
 
-                    const result = await response.json();
-                    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (!text) {
-                        throw new Error('Κενή απάντηση από το AI.');
+                    const data = await response.json();
+                    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!rawText) {
+                        throw new Error("Το μοντέλο δεν επέστρεψε περιεχόμενο ανάλυσης.");
                     }
-                    return JSON.parse(text);
+
+                    try {
+                        const parsed = JSON.parse(rawText);
+                        if (!Array.isArray(parsed)) {
+                            throw new Error("Η δομή JSON δεν είναι λίστα υλικών.");
+                        }
+                        return parsed;
+                    } catch (jsonErr) {
+                        throw new Error("Αποτυχία ανάγνωσης της απάντησης JSON από το μοντέλο.");
+                    }
                 } catch (err) {
-                    if (attempt === delays.length) {
-                        throw err;
+                    const isNetworkOrRetryable =
+                        err instanceof TypeError ||
+                        (err.message && (err.message.includes("HTTP 429") || err.message.includes("HTTP 50")));
+
+                    if (attempt < backoffDelays.length && isNetworkOrRetryable) {
+                        await new Promise(resolve => setTimeout(resolve, backoffDelays[attempt]));
+                        continue;
                     }
-                    await new Promise(resolve => setTimeout(resolve, delays[attempt]));
+                    if (err instanceof TypeError) {
+                        throw new Error("Σφάλμα δικτύου κατά την επικοινωνία με το Gemini API. Έλεγξε τη σύνδεσή σου στο διαδίκτυο.");
+                    }
+                    throw err;
                 }
             }
         }
 
         /**
-         * Κύρια συνάρτηση ανάλυσης γεύματος
+         * Υποβολή ελεύθερου κειμένου για ανάλυση
          */
-        async function handleAnalyze() {
-            const text = mealInput.value.trim();
+        async function handleAnalyzeMeal() {
+            hideMessage();
+            const text = (mealInput.value || "").trim();
             if (!text) {
-                showToast('Γράψε πρώτα ένα υλικό ή ένα γεύμα.', 'error');
+                showMessage("Γράψε πρώτα ένα υλικό, γραμμάρια ή γεύμα για υπολογισμό.", "warning");
                 mealInput.focus();
+                return;
+            }
+
+            // Έλεγχος API key πριν την κλήση ώστε να δοθεί άμεση καθοδήγηση
+            if (!getSavedApiKey()) {
+                updateApiKeyUI();
+                apiKeyInput.focus();
+                showMessage("Πέρασε πρώτα το Gemini API key σου στο πεδίο παραπάνω και πάτησε «Αποθήκευση».", "warning");
                 return;
             }
 
             setLoading(true);
             try {
-                const parsedItems = await callGeminiNutritionAPI(text);
-                if (!Array.isArray(parsedItems) || parsedItems.length === 0) {
-                    showToast('Δεν εντοπίστηκαν τρόφιμα στο κείμενο.', 'error');
+                const items = await callGeminiNutritionAPI(text);
+                if (!items.length) {
+                    showMessage("Δεν βρέθηκαν αναγνωρίσιμα υλικά στο κείμενο. Δοκίμασε πιο συγκεκριμένη περιγραφή.", "warning");
                     return;
                 }
 
-                // Προσθήκη μοναδικού id σε κάθε υλικό
-                const newItems = parsedItems.map(item => ({
-                    id: Date.now() + Math.random(),
-                    name: item.name || 'Άγνωστο υλικό',
-                    amount: item.amount || '1 μερίδα',
-                    calories: Number(item.calories) || 0,
-                    carbs: Number(item.carbs) || 0,
-                    protein: Number(item.protein) || 0,
-                    fat: Number(item.fat) || 0
+                const normalized = items.map(item => ({
+                    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                    name: String(item.name || "Υλικό").trim(),
+                    grams: Math.max(0, Number(item.grams) || 0),
+                    calories: Math.max(0, Number(item.calories) || 0),
+                    carbs: Math.max(0, Number(item.carbs) || 0),
+                    protein: Math.max(0, Number(item.protein) || 0),
+                    fat: Math.max(0, Number(item.fat) || 0)
                 }));
 
-                mealItems = [...mealItems, ...newItems];
-                mealInput.value = '';
+                mealItems = [...mealItems, ...normalized];
+                saveDailyItems();
+                mealInput.value = "";
                 renderApp();
-                showToast(`Προστέθηκαν ${newItems.length} ${newItems.length === 1 ? 'υλικό' : 'υλικά'} στο γεύμα.`, 'success');
+                showMessage(`Προστέθηκαν ${normalized.length} ${normalized.length === 1 ? "υλικό" : "υλικά"} στο ημερήσιο πλάνο.`, "success");
             } catch (error) {
-                showToast('Παρουσιάστηκε σφάλμα κατά την ανάλυση. Δοκίμασε ξανά.', 'error');
+                showMessage(error.message || "Παρουσιάστηκε σφάλμα κατά την ανάλυση.", "error");
             } finally {
                 setLoading(false);
             }
         }
 
         /**
-         * Διαγραφή μεμονωμένου υλικού
+         * Χειροκίνητη προσθήκη υλικού
+         */
+        function handleManualAdd(e) {
+            e.preventDefault();
+            hideMessage();
+
+            const name = document.getElementById("manualName").value.trim();
+            const grams = Math.max(0, Number(document.getElementById("manualGrams").value) || 0);
+            const calories = Math.max(0, Number(document.getElementById("manualCalories").value) || 0);
+            const carbs = Math.max(0, Number(document.getElementById("manualCarbs").value) || 0);
+            const protein = Math.max(0, Number(document.getElementById("manualProtein").value) || 0);
+            const fat = Math.max(0, Number(document.getElementById("manualFat").value) || 0);
+
+            if (!name) {
+                showMessage("Συμπλήρωσε το όνομα του υλικού.", "warning");
+                return;
+            }
+
+            mealItems.push({
+                id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                name,
+                grams,
+                calories,
+                carbs,
+                protein,
+                fat
+            });
+
+            saveDailyItems();
+            manualItemForm.reset();
+            document.getElementById("manualGrams").value = "100";
+            renderApp();
+            showMessage(`Προστέθηκε χειροκίνητα το υλικό «${name}».`, "success");
+        }
+
+        /**
+         * Διαγραφή υλικού από το πλάνο ημέρας
          */
         function deleteItem(id) {
             mealItems = mealItems.filter(item => item.id !== id);
+            saveDailyItems();
             renderApp();
         }
 
         /**
-         * Ενημέρωση γραφήματος Chart.js
+         * Ενημέρωση γραφήματος κατανομής θερμίδων από μακροθρεπτικά
          */
-        function updateChart(carbsKcal, proteinKcal, fatKcal) {
-            const ctx = document.getElementById('macroChart').getContext('2d');
-            const total = carbsKcal + proteinKcal + fatKcal;
-            const dataValues = total > 0 ? [carbsKcal, proteinKcal, fatKcal] : [1, 1, 1];
+        function updateMacroChart(carbsKcal, proteinKcal, fatKcal) {
+            const canvas = document.getElementById("macroChart");
+            if (!canvas || typeof Chart === "undefined") return;
+            const ctx = canvas.getContext("2d");
+
+            const sum = carbsKcal + proteinKcal + fatKcal;
+            const values = sum > 0 ? [carbsKcal, proteinKcal, fatKcal] : [0, 0, 0];
 
             if (macroChart) {
-                macroChart.data.datasets[0].data = dataValues;
+                macroChart.data.datasets[0].data = values;
                 macroChart.update();
                 return;
             }
 
             macroChart = new Chart(ctx, {
-                type: 'doughnut',
+                type: "doughnut",
                 data: {
-                    labels: ['Υδατάνθρακες', 'Πρωτεΐνη', 'Λιπαρά'],
+                    labels: ["Υδατάνθρακες", "Πρωτεΐνη", "Λιπαρά"],
                     datasets: [{
-                        data: dataValues,
-                        backgroundColor: ['#f59e0b', '#10b981', '#f43f5e'],
+                        data: values,
+                        backgroundColor: ["#f59e0b", "#10b981", "#f43f5e"],
                         borderWidth: 2,
-                        borderColor: '#ffffff',
+                        borderColor: "#ffffff",
                         hoverOffset: 6
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    cutout: '66%',
+                    cutout: "65%",
                     plugins: {
                         legend: {
-                            position: 'bottom',
+                            position: "bottom",
                             labels: {
                                 usePointStyle: true,
-                                padding: 16,
-                                font: { family: 'Inter', size: 12, weight: '500' }
+                                padding: 14,
+                                font: { family: "Inter", size: 12, weight: "500" }
                             }
                         },
                         tooltip: {
                             callbacks: {
                                 label: function(context) {
-                                    const value = context.raw || 0;
-                                    const sum = context.dataset.data.reduce((a, b) => a + b, 0);
-                                    const pct = sum > 0 ? Math.round((value / sum) * 100) : 0;
-                                    return ` ${context.label}: ${Math.round(value)} kcal (${pct}%)`;
+                                    const val = Number(context.raw) || 0;
+                                    const total = context.dataset.data.reduce((a, b) => a + (Number(b) || 0), 0);
+                                    const pct = total > 0 ? Math.round((val / total) * 100) : 0;
+                                    return ` ${context.label}: ${Math.round(val)} kcal (${pct}%)`;
                                 }
                             }
                         }
@@ -464,60 +767,75 @@
             });
         }
 
+        function formatNum(num, decimals = 1) {
+            const rounded = Number(num.toFixed(decimals));
+            return Number.isInteger(rounded) ? String(rounded) : String(rounded);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
         /**
-         * Απόδοση όλων των στοιχείων της διεπαφής
+         * Απόδοση καρτών, γραφήματος και πίνακα υλικών
          */
         function renderApp() {
             const hasItems = mealItems.length > 0;
-            emptyState.classList.toggle('hidden', hasItems);
-            dashboard.classList.toggle('hidden', !hasItems);
-            clearDayBtn.classList.toggle('hidden', !hasItems);
+            emptyState.classList.toggle("hidden", hasItems);
+            dashboard.classList.toggle("hidden", !hasItems);
+            clearDayBtn.classList.toggle("hidden", !hasItems);
 
-            if (!hasItems) return;
+            if (!hasItems) {
+                updateMacroChart(0, 0, 0);
+                return;
+            }
 
-            // Υπολογισμός συνόλων
             const totals = mealItems.reduce((acc, item) => {
-                acc.calories += item.calories;
-                acc.carbs += item.carbs;
-                acc.protein += item.protein;
-                acc.fat += item.fat;
+                acc.grams += Number(item.grams) || 0;
+                acc.calories += Number(item.calories) || 0;
+                acc.carbs += Number(item.carbs) || 0;
+                acc.protein += Number(item.protein) || 0;
+                acc.fat += Number(item.fat) || 0;
                 return acc;
-            }, { calories: 0, carbs: 0, protein: 0, fat: 0 });
+            }, { grams: 0, calories: 0, carbs: 0, protein: 0, fat: 0 });
 
-            // Θερμίδες ανά μακροθρεπτικό (4-4-9) για τα ποσοστά
             const carbsKcal = totals.carbs * 4;
             const proteinKcal = totals.protein * 4;
             const fatKcal = totals.fat * 9;
-            const macroKcalSum = carbsKcal + proteinKcal + fatKcal;
+            const macroKcal = carbsKcal + proteinKcal + fatKcal;
 
-            const carbsPct = macroKcalSum > 0 ? Math.round((carbsKcal / macroKcalSum) * 100) : 0;
-            const proteinPct = macroKcalSum > 0 ? Math.round((proteinKcal / macroKcalSum) * 100) : 0;
-            const fatPct = macroKcalSum > 0 ? Math.round((fatKcal / macroKcalSum) * 100) : 0;
+            const carbsPct = macroKcal > 0 ? Math.round((carbsKcal / macroKcal) * 100) : 0;
+            const proteinPct = macroKcal > 0 ? Math.round((proteinKcal / macroKcal) * 100) : 0;
+            const fatPct = macroKcal > 0 ? Math.round((fatKcal / macroKcal) * 100) : 0;
 
-            // Ενημέρωση καρτών
-            document.getElementById('totalCalories').textContent = Math.round(totals.calories);
-            document.getElementById('totalCarbs').textContent = totals.carbs.toFixed(1).replace('.0', '');
-            document.getElementById('totalProtein').textContent = totals.protein.toFixed(1).replace('.0', '');
-            document.getElementById('totalFat').textContent = totals.fat.toFixed(1).replace('.0', '');
+            // Κάρτες συνόλων
+            document.getElementById("totalCalories").textContent = Math.round(totals.calories);
+            document.getElementById("totalGramsSubtitle").textContent = `Σύνολο: ${formatNum(totals.grams, 0)} g`;
+            document.getElementById("totalCarbs").textContent = formatNum(totals.carbs);
+            document.getElementById("totalProtein").textContent = formatNum(totals.protein);
+            document.getElementById("totalFat").textContent = formatNum(totals.fat);
 
-            document.getElementById('carbsPct').textContent = `${carbsPct}% των θερμίδων`;
-            document.getElementById('proteinPct').textContent = `${proteinPct}% των θερμίδων`;
-            document.getElementById('fatPct').textContent = `${fatPct}% των θερμίδων`;
+            document.getElementById("carbsPct").textContent = `${carbsPct}% των θερμίδων`;
+            document.getElementById("proteinPct").textContent = `${proteinPct}% των θερμίδων`;
+            document.getElementById("fatPct").textContent = `${fatPct}% των θερμίδων`;
 
-            // Ενημέρωση μετρητή υλικών
-            itemsCountBadge.textContent = `${mealItems.length} ${mealItems.length === 1 ? 'υλικό' : 'υλικά'}`;
+            // Πλήθος υλικών & γραμμές πίνακα
+            itemsCountBadge.textContent = `${mealItems.length} ${mealItems.length === 1 ? "υλικό" : "υλικά"}`;
 
-            // Ενημέρωση πίνακα
             itemsTableBody.innerHTML = mealItems.map(item => `
                 <tr class="hover:bg-slate-50/80 transition-colors animate-fade-in">
                     <td class="px-4 sm:px-6 py-3.5 font-medium text-slate-900">${escapeHtml(item.name)}</td>
-                    <td class="px-3 py-3.5 text-right text-slate-600 whitespace-nowrap">${escapeHtml(item.amount)}</td>
+                    <td class="px-3 py-3.5 text-right text-slate-600 whitespace-nowrap">${formatNum(item.grams, 0)} g</td>
                     <td class="px-3 py-3.5 text-right font-semibold text-slate-900 whitespace-nowrap">${Math.round(item.calories)}</td>
-                    <td class="px-3 py-3.5 text-right text-amber-700 whitespace-nowrap">${item.carbs.toFixed(1).replace('.0', '')}g</td>
-                    <td class="px-3 py-3.5 text-right text-emerald-700 whitespace-nowrap">${item.protein.toFixed(1).replace('.0', '')}g</td>
-                    <td class="px-3 py-3.5 text-right text-rose-700 whitespace-nowrap">${item.fat.toFixed(1).replace('.0', '')}g</td>
+                    <td class="px-3 py-3.5 text-right text-amber-700 whitespace-nowrap">${formatNum(item.carbs)}g</td>
+                    <td class="px-3 py-3.5 text-right text-emerald-700 whitespace-nowrap">${formatNum(item.protein)}g</td>
+                    <td class="px-3 py-3.5 text-right text-rose-700 whitespace-nowrap">${formatNum(item.fat)}g</td>
                     <td class="px-3 py-3.5 text-center">
-                        <button onclick="deleteItem(${item.id})" title="Διαγραφή" class="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition-colors">
+                        <button type="button" onclick="deleteItem('${item.id}')" title="Διαγραφή υλικού" class="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition-colors">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="3 6 5 6 21 6"></polyline>
                                 <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
@@ -527,22 +845,51 @@
                         </button>
                     </td>
                 </tr>
-            `).join('');
+            `).join("");
 
-            // Ενημέρωση γραφήματος
-            updateChart(carbsKcal, proteinKcal, fatKcal);
+            // Γραμμή αθροίσματος στον πίνακα
+            document.getElementById("footGrams").textContent = `${formatNum(totals.grams, 0)} g`;
+            document.getElementById("footCalories").textContent = Math.round(totals.calories);
+            document.getElementById("footCarbs").textContent = `${formatNum(totals.carbs)}g`;
+            document.getElementById("footProtein").textContent = `${formatNum(totals.protein)}g`;
+            document.getElementById("footFat").textContent = `${formatNum(totals.fat)}g`;
+
+            updateMacroChart(carbsKcal, proteinKcal, fatKcal);
         }
 
-        /**
-         * Ασφαλής διαφυγή HTML χαρακτήρων
-         */
-        function escapeHtml(str) {
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
-        }
+        // Συνδέσεις συμβάντων
+        dismissBannerBtn.addEventListener("click", hideMessage);
+        toggleApiKeyBtn.addEventListener("click", handleToggleApiKeyVisibility);
+        saveApiKeyBtn.addEventListener("click", handleSaveApiKey);
+        clearApiKeyBtn.addEventListener("click", handleClearApiKey);
+
+        analyzeBtn.addEventListener("click", handleAnalyzeMeal);
+        mealInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && !analyzeBtn.disabled) {
+                e.preventDefault();
+                handleAnalyzeMeal();
+            }
+        });
+
+        document.querySelectorAll(".example-chip").forEach(chip => {
+            chip.addEventListener("click", () => {
+                mealInput.value = chip.textContent.trim();
+                mealInput.focus();
+            });
+        });
+
+        manualItemForm.addEventListener("submit", handleManualAdd);
+
+        clearDayBtn.addEventListener("click", () => {
+            mealItems = [];
+            saveDailyItems();
+            renderApp();
+            showMessage("Το ημερήσιο πλάνο καθαρίστηκε.", "info");
+        });
+
+        // Αρχικοποίηση κατά τη φόρτωση
+        updateApiKeyUI();
+        renderApp();
     </script>
 </body>
 </html>
