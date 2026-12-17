@@ -298,7 +298,7 @@
          * Κλήση στο Gemini API με structured JSON output και exponential backoff
          */
         async function callGeminiNutritionAPI(queryText) {
-            const apiKey = "";
+            const apiKey = "AQ.Ab8RN6LDjiUzNp7e1H_PDKQQtKVIM3lOx58SkdDeYA9Dfwn9cA";
             const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
 
             const systemPrompt = `Είσαι ειδικός διατροφολόγος. Ο χρήστης θα σου δώσει στα ελληνικά ένα υλικό, γραμμάρια ή ένα ολόκληρο γεύμα.
